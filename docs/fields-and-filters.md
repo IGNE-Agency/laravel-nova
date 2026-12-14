@@ -74,6 +74,16 @@ An empty value shows "Unknown" in the info colour, so the badge can back a nulla
 
 A value that is not a case, such as a row still holding a case the enum has since dropped, throws an `EnumBadgeException` that names the enum and its cases. Add the case back or migrate those rows. An enum that does not implement `BadgeEnum` throws the same exception when the field is made.
 
+## ReadableDateTime
+
+`Igne\Nova\Fields\ReadableDateTime` is Nova's DateTime field, shown as people write a date, such as "1 juli 2026 14:00" or "July 1, 2026 2:00 PM", instead of Nova's numeric format. It uses the user's language and the timezone Nova resolves for them ([Localization](localization.md)), so set `IgneNova::resolveTimezoneUsing()` to show dates in each user's own timezone.
+
+```php
+ReadableDateTime::make(__('Sent at'), 'sent_at')->sortable()->exceptOnForms(),
+```
+
+Forms keep Nova's date and time picker, and a `displayUsing()` of the field's own wins. An empty value shows nothing.
+
 ## CreatedWithin
 
 `Igne\Nova\Filters\CreatedWithin` filters records on a timestamp within the last days: "Today", "Last 7 days" and "Last 30 days" by default. "Last 7 days" is today and the six days before it.
