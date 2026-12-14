@@ -5,6 +5,7 @@ mix.extend('nova', new NovaExtension())
 
 mix
   .setPublicPath('dist')
+  .disableNotifications()
   .js('resources/js/error-403.js', 'js')
   .vue({ version: 3 })
   .nova('igne-agency/laravel-nova')
