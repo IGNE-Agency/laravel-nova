@@ -10,8 +10,8 @@ use InvalidArgumentException;
 use Laravel\Nova\Nova;
 
 /**
- * The app's own Nova stylesheets and scripts, the 403 page and the lazy images
- * script.
+ * The app's own Nova stylesheets and scripts, the 403 page, the lazy images
+ * script and the form component of the DependentRepeater field.
  */
 final class AssetsServiceProvider extends ServiceProvider
 {
@@ -26,6 +26,10 @@ final class AssetsServiceProvider extends ServiceProvider
 
         if ($config->boolean('igne-nova.assets.lazy_images')) {
             $scripts = ['igne-nova-lazy-images' => $this->path('resources/js/lazy-images.js'), ...$scripts];
+        }
+
+        if ($config->boolean('igne-nova.assets.dependent_repeater', true)) {
+            $scripts = ['igne-nova-dependent-repeater-field' => $this->path('resources/js/dependent-repeater-field.js'), ...$scripts];
         }
 
         foreach ($styles as $name => $path) {
