@@ -28,7 +28,7 @@ final class AssetsServiceProvider extends ServiceProvider
             $scripts = ['igne-nova-lazy-images' => $this->path('resources/js/lazy-images.js'), ...$scripts];
         }
 
-        if ($config->boolean('igne-nova.assets.dependent_repeater')) {
+        if ($config->boolean('igne-nova.assets.dependent_repeater', true)) {
             $scripts = ['igne-nova-dependent-repeater-field' => $this->path('resources/js/dependent-repeater-field.js'), ...$scripts];
         }
 

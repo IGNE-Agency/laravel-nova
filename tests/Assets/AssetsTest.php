@@ -37,6 +37,15 @@ it('registers the dependent repeater script by default, and leaves it out when i
     expect(scriptNames())->not->toContain('igne-nova-dependent-repeater-field');
 });
 
+it('registers the dependent repeater script for an app whose published config predates it', function (): void {
+    Nova::$scripts = [];
+    config()->set('igne-nova.assets', ['styles' => [], 'scripts' => [], 'lazy_images' => true]);
+
+    $this->rebootProvider(AssetsServiceProvider::class);
+
+    expect(scriptNames())->toContain('igne-nova-dependent-repeater-field');
+});
+
 it('registers the app\'s stylesheets and scripts', function (): void {
     config()->set('igne-nova.assets.styles', ['brand' => __FILE__]);
     config()->set('igne-nova.assets.scripts', ['tweaks' => __FILE__]);
