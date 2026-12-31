@@ -24,4 +24,4 @@ Commit `dist/` with the change. Vue and Nova stay globals in the build, so a Nov
 
 ## CI
 
-CI (`.github/workflows/ci.yml`) runs Pint, Larastan and Pest on pull requests and pushes to `main`, on the lowest and the newest dependencies the constraints allow. Nova is installed with the `COMPOSER_AUTH` repository secret, a JSON object like `{"http-basic":{"nova.laravel.com":{"username":"…","password":"…"}}}`. Without the secret the jobs pass without checking anything, and say so in a notice.
+CI (`.github/workflows/ci.yml`) runs Pint, Larastan and Pest on pull requests and pushes to `main`, on the lowest and the newest dependencies the constraints allow. Nova is installed with the `COMPOSER_AUTH` repository secret, a JSON object like `{"http-basic":{"nova.laravel.com":{"username":"…","password":"…"}}}`. Without the secret the jobs fail, so the checks can never pass without running. Only pull requests from forks, which GitHub never gives secrets, skip the checks, and say so in a notice.
