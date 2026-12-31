@@ -8,6 +8,7 @@ use Igne\Nova\Menu\Contracts\HasMenuGroup;
 use Igne\Nova\Menu\Contracts\NovaMenuGroup;
 use Igne\Nova\Resources\Concerns\IgnoresUnknownSortColumns;
 use Igne\Nova\Resources\Concerns\TranslatesLabels;
+use Igne\Nova\Tests\Fixtures\Actions\PublishUserNovaAction;
 use Igne\Nova\Tests\Fixtures\Menu\NovaGroup;
 use Igne\Nova\Tests\Fixtures\User as UserModel;
 use Laravel\Nova\Fields\ID;
@@ -42,5 +43,13 @@ final class Article extends NovaResource implements HasMenuGroup
     public function fields(NovaRequest $request): array
     {
         return [ID::make(), Text::make('Name')->sortable()];
+    }
+
+    /**
+     * @return array<int, mixed>
+     */
+    public function actions(NovaRequest $request): array
+    {
+        return [new PublishUserNovaAction];
     }
 }
