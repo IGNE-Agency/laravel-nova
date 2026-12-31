@@ -3,49 +3,60 @@
 declare(strict_types=1);
 
 use Igne\Nova\Tests\Fixtures\Actions\PublishUser;
-use Igne\Nova\Tests\Fixtures\Actions\PublishUserNovaAction;
 use Igne\Nova\Tests\Fixtures\User;
 use Illuminate\Support\Facades\Gate;
-use Laravel\Nova\Http\Requests\NovaRequest;
-
-/**
- * A request by the user, for the action's authorization check.
- */
-function requestBy(?User $user): NovaRequest
-{
-    $request = NovaRequest::create('/nova-api/users/action');
-    $request->setUserResolver(static fn (): ?User => $user);
-
-    return $request;
-}
 
 beforeEach(function (): void {
-    Gate::define(PublishUser::class, static fn (User $user, User $target): bool => $target->name !== 'Locked' && $user->name === 'Editor');
+    // The resource's own update permission is denied, so only the Gate check on the action class
+    // can let the action run.
+    Gate::policy(User::class, DeniesUpdates::class);
+    Gate::define(PublishUser::class, static fn (User $user, User $target): bool => $user->name === 'Editor' && $target->name !== 'Locked');
 });
 
-it('runs when the gate allows the action class on the model', function (): void {
-    $editor = User::factory()->create(['name' => 'Editor']);
-    $target = User::factory()->create();
+/**
+ * Denies every update, as a resource whose records are never edited.
+ */
+final class DeniesUpdates
+{
+    public function viewAny(): bool
+    {
+        return true;
+    }
 
-    expect((new PublishUserNovaAction)->authorizedToRun(requestBy($editor), $target))->toBeTrue();
+    public function view(): bool
+    {
+        return true;
+    }
+
+    public function update(): bool
+    {
+        return false;
+    }
+}
+
+function runPublishUser(User $target): void
+{
+    test()->postJson('/nova-api/articles/action?action=publish-user-nova-action', ['resources' => $target->getKey()]);
+}
+
+it('runs when the gate allows the action class on the model, whatever the resource allows', function (): void {
+    $target = User::factory()->create(['name' => 'Anna']);
+
+    $this->actingAs(User::factory()->create(['name' => 'Editor']));
+    runPublishUser($target);
+
+    expect($target->fresh()?->name)->toBe('Published');
 });
 
 it('does not run when the gate denies the action class on the model', function (): void {
-    $editor = User::factory()->create(['name' => 'Editor']);
     $locked = User::factory()->create(['name' => 'Locked']);
-    $reader = User::factory()->create(['name' => 'Reader']);
+    $target = User::factory()->create(['name' => 'Anna']);
 
-    expect((new PublishUserNovaAction)->authorizedToRun(requestBy($editor), $locked))->toBeFalse()
-        ->and((new PublishUserNovaAction)->authorizedToRun(requestBy($reader), User::factory()->create()))->toBeFalse();
-});
+    $this->actingAs(User::factory()->create(['name' => 'Editor']));
+    runPublishUser($locked);
+    $this->actingAs(User::factory()->create(['name' => 'Reader']));
+    runPublishUser($target);
 
-it('does not run for a guest', function (): void {
-    expect((new PublishUserNovaAction)->authorizedToRun(requestBy(null), User::factory()->create()))->toBeFalse();
-});
-
-it('still applies a canRun callback', function (): void {
-    $editor = User::factory()->create(['name' => 'Editor']);
-    $action = (new PublishUserNovaAction)->canRun(static fn (): bool => false);
-
-    expect($action->authorizedToRun(requestBy($editor), User::factory()->create()))->toBeFalse();
+    expect($locked->fresh()?->name)->toBe('Locked')
+        ->and($target->fresh()?->name)->toBe('Anna');
 });

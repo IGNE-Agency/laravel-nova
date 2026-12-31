@@ -22,7 +22,7 @@ Every Nova project rebuilt the same pieces, each slightly differently: a grouped
 | Badge field driven by an enum's labels and colours | Off | `EnumBadge::make()`; see [Fields and filters](docs/fields-and-filters.md). |
 | Dates written out, such as "1 juli 2026 14:00", in the user's language and timezone | Off | `ReadableDateTime::make()`; see [Fields and filters](docs/fields-and-filters.md#readabledatetime). |
 | Repeater that depends on another field, with a maximum of rows | Off | `DependentRepeater::make()`, script `assets.dependent_repeater`; see [Fields and filters](docs/fields-and-filters.md#dependentrepeater). |
-| Nova actions authorized by the app action class they run: `$user->can(PublishPost::class, $post)` | Off | `RunsAction` on the Nova action; see [Actions](docs/actions.md). |
+| Nova actions authorized by the app action class they run: `$user->can(PublishPost::class, $post)` | Off | `RunsAction` and `$this->runs(PublishPost::class)` on the Nova action; see [Actions](docs/actions.md). |
 | Filter on a timestamp within the last days | Off | `new CreatedWithin`; see [Fields and filters](docs/fields-and-filters.md#createdwithin). |
 | Nova in Dutch, overridable per key by the app | On | The app's `lang/vendor/nova/nl.json` wins; see [Translations](docs/translations.md). |
 | A 403 page with "Go back" and "Log out" | On | See [Error pages](docs/error-pages.md). |
