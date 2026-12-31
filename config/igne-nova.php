@@ -76,7 +76,8 @@ return [
     |
     | The app's own stylesheets and scripts for Nova, as name => absolute
     | path. Lazy images lets the browser load images Nova renders when they
-    | scroll into view, instead of all at once.
+    | scroll into view, instead of all at once. Dependent repeater adds the
+    | form component of the DependentRepeater field.
     |
     */
 
@@ -84,6 +85,7 @@ return [
         'styles' => [],
         'scripts' => [],
         'lazy_images' => true,
+        'dependent_repeater' => true,
     ],
 
     /*

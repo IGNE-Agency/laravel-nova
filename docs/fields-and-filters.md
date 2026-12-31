@@ -99,3 +99,29 @@ public function filters(NovaRequest $request): array
 ```
 
 Its key includes the column, so one resource can filter on several columns with it. For a from–to range, use Nova's own filter on a date field: `Date::make(__('Created at'), 'created_at')->filterable()`.
+
+## DependentRepeater
+
+`Igne\Nova\Fields\DependentRepeater` is Nova's Repeater that can depend on another field with `dependsOn()`, which Nova's own Repeater can't: its form component never syncs. The package's script, on by default as `assets.dependent_repeater` ([Assets](assets.md)), adds the form component that does. Like a Repeater, the field is only on forms.
+
+`maxRows()` sets the most rows the form may add: the add button hides once the rows reach it. It only limits the form, so keep a `max` rule on the field. Set it in the `dependsOn()` callback when the limit follows the other field:
+
+```php
+DependentRepeater::make(__('Options'), 'options')
+    ->repeatables([QuestionOptionRepeatable::make()])
+    ->asHasMany(QuestionOption::class)
+    ->dependsOn('question_type', function (DependentRepeater $field, NovaRequest $request, FormData $formData): void {
+        $questionType = QuestionType::tryFrom($formData->string('question_type')->toString());
+
+        if ($questionType?->hasOptions() !== true) {
+            $field->hide();
+
+            return;
+        }
+
+        $field->maxRows($questionType->settings()->maxOptions);
+    })
+    ->rules(['nullable', 'array', 'max:10']);
+```
+
+The rows filled in stay when the field syncs, and a hidden field sends no rows.

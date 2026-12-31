@@ -26,6 +26,17 @@ it('leaves the lazy images script out when it is off', function (): void {
     expect(scriptNames())->not->toContain('igne-nova-lazy-images');
 });
 
+it('registers the dependent repeater script by default, and leaves it out when it is off', function (): void {
+    expect(scriptNames())->toContain('igne-nova-dependent-repeater-field');
+
+    Nova::$scripts = [];
+    config()->set('igne-nova.assets.dependent_repeater', false);
+
+    $this->rebootProvider(AssetsServiceProvider::class);
+
+    expect(scriptNames())->not->toContain('igne-nova-dependent-repeater-field');
+});
+
 it('registers the app\'s stylesheets and scripts', function (): void {
     config()->set('igne-nova.assets.styles', ['brand' => __FILE__]);
     config()->set('igne-nova.assets.scripts', ['tweaks' => __FILE__]);
